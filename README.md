@@ -4,11 +4,11 @@ Wrong way. Right game. Opposite Day is an original top-down, high-detail retro a
 
 ![Actual gameplay from the v0.3 build](preview/gameplay.png)
 
-**Status:** v0.3.0 locally built and tested. Public source is published at [GitHub](https://github.com/richmarin1985ce/opposite-day). GitHub Pages and [GameHavn](https://gamehavn.com) publication are pending; no verified public playable or prototype URL exists yet.
+**Status:** v0.4.0 development pass; simulation tests and standalone build verified. Browser and Android device verification pending. Public source is published at [GitHub](https://github.com/richmarin1985ce/opposite-day). GitHub Pages and [GameHavn](https://gamehavn.com) publication are pending; no verified public playable or prototype URL exists yet.
 
 ## Play and controls
 
-Open `dist/index.html` after building. Click Start Engine. You automatically cruise at 68 MPH; accelerate for a higher scoring rate, brake to create time to steer, and avoid collisions. Speed ranges from 18 to 132 MPH. Score increases with distance and speed; each close pass adds 150 points. A crash ends the run. There is no finite win condition: aim for a new high score. A completed run saves its best score if browser storage is available. Sectors advance every 18 seconds and reduce the traffic spawn interval.
+Open `dist/index.html` after building. Click Start Engine. You automatically cruise at 68 MPH; accelerate for a higher scoring rate, brake to create time to steer, and avoid collisions. Speed ranges from 18 to 132 MPH. Score increases with distance and speed; each close pass adds 150 points. Each collision reduces car condition. Heavy collisions cause a recoverable spinout; a run ends at zero condition. There is no finite win condition: aim for a new high score. A completed run saves its best score if browser storage is available. Sectors advance every 18 seconds and reduce the traffic spawn interval.
 
 | Input | Controls |
 | --- | --- |
@@ -56,7 +56,7 @@ package-lock.json            Reproducible dependency-free npm lockfile
 2. Use `createGame()` to initialize speed, distance, score, traffic and mode. Use `startGame()` to reset the run. The four modes are ready, running, paused and crashed.
 3. Collect input each animation frame: keyboard, pointer/touch buttons and gamepad axes/buttons. Map road pointer coordinates through the CSS object-fit scale. Convert steering and speed into movement per second; clamp the car inside the road and speed within the limits.
 4. Call `step()` with elapsed time, capped at 50 ms to avoid a large jump after a delay. `spawnTraffic()` selects an available lane and picks a vehicle type, color and speed. Incoming vehicles move down the screen according to both their own speed and the player's speed. Difficulty increases through the spawn interval. Remove vehicles after they leave the screen.
-5. Compare axis-aligned collision rectangles with modest inset tolerances. Collision changes the mode to crashed; a vehicle passing the player can award a near-miss bonus exactly once. Score is accumulated per second from speed; distance is integrated in miles. Restart replaces the state, not the page.
+5. Compare axis-aligned collision rectangles with modest inset tolerances. Contacts reduce condition once per vehicle; reaching zero changes the mode to crashed; a vehicle passing the player can award a near-miss bonus exactly once. Score is accumulated per second from speed; distance is integrated in miles. Restart replaces the state, not the page.
 6. Draw the environment using a cached, seamless 4096-pixel world strip with asphalt grain, cracks, guardrails, foliage and signs. The wider scene adds original service areas, fuel stations, diners, painted exit ramps, and overpasses that fade as the player approaches them. Exit ramps are scenic only; collision and movement remain restricted to the four main lanes. Render sculpted polygon vehicle bodies with layered paint, angled glass, tires, lamps, shadows and cargo details. Steering uses damped lateral velocity and a smoothly changing visual heading; oncoming cars drift subtly within their lanes. Braking brightens tail lights, fast turns leave faint tire dust, and crashes animate sparks and smoke. Incoming vehicles are rotated 180 degrees. Art is generated from source, so no sprite files need importing. Add another vehicle by extending its dimensions/type in `spawnTraffic()` and its rendering branch in `vehicle()`.
 7. Render the HUD as real HTML for readability. CSS sizes the canvas to fit desktop and mobile screens. The animation loop uses `requestAnimationFrame()` and redraws the HUD from state. Sound uses a Web Audio oscillator whose frequency follows speed. Browser storage failure is handled without stopping the game.
 
@@ -96,3 +96,12 @@ References: [Canvas API](https://developer.mozilla.org/en-US/docs/Web/API/Canvas
 ## v0.3 visual pass
 
 Expanded the landscape to 640×640 logical pixels and added seven period-inspired traffic silhouettes. Highway services and bridge locations repeat with the procedural 4096-pixel world strip. The bridge overlay fades near the player to preserve sightlines. Desktop and mobile Chromium start/layout checks, desktop steering/throttle, pause and restart, and eight automated simulation tests passed. Real hardware gamepad testing and live hosting remain unverified.
+
+## v0.4 — arcade condition and traffic pass
+
+- Retains the native Canvas 2D procedural retro highway and seven vehicle classes. No third-party assets or game engine change.
+- Condition starts at 100%. Contact damage scales with closing speed and lateral alignment; each contact can damage the player only once. Heavy bumps or a badly worn car may spin for about 0.7–1.5 seconds before normal steering returns. Worn cars have a lower speed ceiling. Restart restores full condition.
+- Cosmetic panel scuffs, bent trim, golden star-shaped impact cues, skid marks and a small gray vehicle puff convey mechanical wear without depictions of injury or violent wreckage.
+- More pronounced lateral traffic drift removes the previously permanent safe lane-divider position. Later sectors permit smooth lane changes with amber indicator lamps only when the neighboring space is clear. Spawn cap reserves a lane at the entering edge. This is not a proof that every traffic arrangement is navigable; playtesting remains required.
+- Close-call bonuses now require a measured close pass, and do not reward contacts. The condition HUD, sound cue, and mobile layout have been updated.
+- Verification for this pass: dependency-free Node regression tests, build, and deterministic divider simulations. The archived preview above still shows v0.3. Actual rendering, sustained touch, performance, hardware and Android APK/AAB remain unverified.
